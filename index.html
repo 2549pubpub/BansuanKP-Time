@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบเช็คเวลาห้องพัก Premium</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap');
+
+        body { 
+            font-family: 'Kanit', sans-serif; 
+            background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%); 
+            min-height: 100vh;
+            padding: 40px 20px; 
+            color: #2c3e50; 
+        }
+
+        h1 { text-align: center; color: #34495e; margin-bottom: 40px; text-shadow: 1px 1px 2px rgba(0,0,0,0.1); }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; max-width: 1200px; margin: auto; }
+
+        .room-card { 
+            background: rgba(255, 255, 255, 0.8); 
+            backdrop-filter: blur(10px); 
+            padding: 30px; 
+            border-radius: 30px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1); 
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .room-card:hover { transform: translateY(-5px); }
+
+        .room-card h3 { font-size: 1.6em; margin-bottom: 20px; border-left: 5px solid #3498db; padding-left: 10px; }
+
+        .input-group { display: flex; gap: 10px; align-items: center; justify-content: center; margin-bottom: 25px; }
+
+        input { 
+            width: 75px; padding: 15px; border: none; border-radius: 15px; 
+            font-size: 1.5em; text-align: center; background: #fff;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .status-box { 
+            padding: 20px; background: #ffffff; border-radius: 20px; 
+            text-align: center; border: 2px dashed #dcdde1; margin-bottom: 20px;
+        }
+
+        .big-time { font-size: 2.8em; font-weight: 600; color: #f31313; margin-top: 10px; }
+
+        button { 
+            width: 100%; padding: 15px; margin-top: 10px; border: none; border-radius: 15px; 
+            cursor: pointer; font-weight: 600; color: white; font-size: 1.1em; 
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        button:hover { filter: brightness(1.1); transform: scale(1.02); }
+        
+        .btn-temp { background: linear-gradient(45deg, #2ecc71, #27ae60); box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3); }
+        .btn-night { background: linear-gradient(45deg, #9b59b6, #8e44ad); box-shadow: 0 5px 15px rgba(155, 89, 182, 0.3); }
+        .btn-clear { background: #95a5a6; }
+    </style>
+</head>
+<body>
+
+<h1>🏠 BansuanKP Time เข้า - ออก</h1>
+<div class="grid" id="roomContainer"></div>
+
+<script>
+    const rooms = [1, 2, 3, 4, 5, 6, 7, 8];
+
+    rooms.forEach(num => {
+        const card = document.createElement('div');
+        card.className = 'room-card';
+        card.innerHTML = `
+            <h3>ห้องที่ ${num}</h3>
+            <label style="display:block; text-align:center; margin-bottom:10px;">เวลาเข้าพัก (ชม. : นาที):</label>
+            <div class="input-group">
+                <input type="number" id="h-${num}" placeholder="ชม." min="0" max="23"> :
+                <input type="number" id="m-${num}" placeholder="นาที" min="0" max="59">
+            </div>
+            <div class="status-box">
+                <div style="font-size: 0.9em; color:#7f8c8d;">ต้องออกเวลา</div>
+                <div id="result-${num}" class="big-time">--:--</div>
+            </div>
+            <button class="btn-temp" onclick="calc(${num}, 3)">ชั่วคราว (3 ชม.)</button>
+            <button class="btn-night" onclick="calc(${num}, 12)">ค้างคืน (12 ชม.)</button>
+            <button class="btn-clear" onclick="clearData(${num})">ล้างข้อมูล</button>
+        `;
+        document.getElementById('roomContainer').appendChild(card);
+        
+        const savedRes = localStorage.getItem(`res-${num}`);
+        if (savedRes) document.getElementById(`result-${num}`).innerText = savedRes;
+    });
+
+    function calc(num, addHours) {
+        let h = parseInt(document.getElementById(`h-${num}`).value);
+        let m = parseInt(document.getElementById(`m-${num}`).value);
+
+        if (isNaN(h) || isNaN(m)) { alert("กรุณากรอกเวลาให้ครบครับ"); return; }
+
+        let date = new Date();
+        date.setHours(h + addHours, m, 0);
+
+        let resH = date.getHours().toString().padStart(2, '0');
+        let resM = date.getMinutes().toString().padStart(2, '0');
+        let resultText = resH + ":" + resM + " น.";
+        
+        document.getElementById(`result-${num}`).innerText = resultText;
+        localStorage.setItem(`res-${num}`, resultText);
+    }
+
+    function clearData(num) {
+        document.getElementById(`h-${num}`).value = "";
+        document.getElementById(`m-${num}`).value = "";
+        document.getElementById(`result-${num}`).innerText = "--:--";
+        localStorage.removeItem(`res-${num}`);
+    }
+</script>
+</body>
+</html>
